@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Battle Data API Notes</title>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <main class="content" style="max-width: 900px; margin: 0 auto;">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Future extension</p>
+        <h2>API notes for public data access</h2>
+      </div>
+      <a class="docs-link" href="../index.html">Back to dashboard</a>
+    </header>
+
+    <section class="panel">
+      <h2>Suggested API endpoints</h2>
+      <div class="path-box">
+        <div>GET /battles</div>
+        <div>GET /battles?year=1944</div>
+        <div>GET /battles?region=Europe</div>
+        <div>GET /stats/years</div>
+        <div>GET /stats/regions</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Expected source files</h2>
+      <p class="helper">
+        Your API should serve data from the same local CSV files used by the dashboard:
+      </p>
+      <div class="path-box">
+        <div>data/clean_battles.csv</div>
+        <div>data/battles_per_year.csv</div>
+        <div>data/battles_by_region.csv</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Next step</h2>
+      <p class="helper">
+        After your API is ready, the dashboard can switch from reading local CSV files to calling your public endpoints.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

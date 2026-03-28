@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Battle Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">BH</div>
+        <div>
+          <h1>Battle History</h1>
+          <p>Offline research dashboard</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <h2>Data source</h2>
+        <p class="helper">
+          This dashboard reads your local CSV files from the <code>/data</code> folder.
+        </p>
+        <div class="path-box">
+          <div><strong>Expected files</strong></div>
+          <div>data/clean_battles.csv</div>
+          <div>data/battles_per_year.csv</div>
+          <div>data/battles_by_region.csv</div>
+        </div>
+        <button id="reloadBtn" class="primary-btn">Reload local data</button>
+      </section>
+
+      <section class="panel">
+        <h2>Filters</h2>
+        <label class="field">
+          <span>Start year</span>
+          <input id="startYear" type="number" />
+        </label>
+        <label class="field">
+          <span>End year</span>
+          <input id="endYear" type="number" />
+        </label>
+        <label class="field">
+          <span>Region</span>
+          <select id="regionFilter">
+            <option value="All">All regions</option>
+          </select>
+        </label>
+        <div class="button-row">
+          <button id="applyBtn" class="primary-btn">Apply</button>
+          <button id="resetBtn" class="secondary-btn">Reset</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Next Update!</h2>
+        <p class="helper">
+          You can later add a public API so other people can use your battle dataset. A starter docs page is included in <code>docs/</code>.
+        </p>
+        <a class="docs-link" href="docs/api.html">Open API notes</a>
+      </section>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Historical dataset</p>
+          <h2>Recorded battles across time</h2>
+        </div>
+        <div id="statusPill" class="status-pill">Loading local CSV files…</div>
+      </header>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-label">Total battles</span>
+          <strong id="totalBattles">—</strong>
+          <small>Rows currently loaded</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Year range</span>
+          <strong id="yearRange">—</strong>
+          <small>Based on filtered data</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Peak year</span>
+          <strong id="peakYear">—</strong>
+          <small>Highest yearly battle count</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Average per year</span>
+          <strong id="avgBattles">—</strong>
+          <small>Across filtered range</small>
+        </article>
+      </section>
+
+      <section class="chart-grid">
+        <article class="card card-large">
+          <div class="card-header">
+            <div>
+              <h3>Battles per year</h3>
+              <p>Main timeline based on your offline dataset.</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="battlesChart"></canvas>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3>Top years</h3>
+              <p>Highest recorded battle counts.</p>
+            </div>
+          </div>
+          <div class="table-wrap compact">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Year</th>
+                  <th>Count</th>
+                </tr>
+              </thead>
+              <tbody id="topYearsBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card card-large">
+          <div class="card-header">
+            <div>
+              <h3>Battles by region</h3>
+              <p>Regional trend from <code>battles_by_region.csv</code>.</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="regionsChart"></canvas>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header split">
+            <div>
+              <h3>Battle rows</h3>
+              <p>Preview from <code>clean_battles.csv</code>.</p>
+            </div>
+            <input id="searchBox" class="search-input" type="text" placeholder="Search battle name" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Battle</th>
+                  <th>Year</th>
+                  <th>Region</th>
+                  <th>Type</th>
+                </tr>
+              </thead>
+              <tbody id="battleRows"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
