@@ -3,48 +3,206 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Battle Data API Notes</title>
+  <title>Battle Data API Reference</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css" />
+  <style>
+    .api-layout { max-width: 1000px; margin: 0 auto; padding: 32px 28px; }
+    .api-layout h1 { font-size: 2rem; margin: 0 0 6px; }
+    .endpoint-card { border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); margin-bottom:16px; overflow:hidden; }
+    .endpoint-header { padding:18px 20px; display:flex; align-items:center; gap:14px; border-bottom:1px solid var(--line); }
+    .method-badge { display:inline-block; padding:3px 10px; border-radius:8px; font-size:0.75rem; font-weight:700; letter-spacing:0.05em; background:#d1fae5; color:#065f46; }
+    .endpoint-path { font-family:'Cascadia Code','Fira Code',monospace; font-weight:700; font-size:1rem; }
+    .endpoint-desc { color:var(--muted); font-size:0.92rem; }
+    .endpoint-body { padding:18px 20px; }
+    .endpoint-body table { width:100%; border-collapse:collapse; margin:8px 0; }
+    .endpoint-body th { text-align:left; color:var(--muted-2); font-size:0.8rem; text-transform:uppercase; padding:8px 10px; border-bottom:1px solid var(--line); }
+    .endpoint-body td { padding:10px; font-size:0.9rem; border-bottom:1px solid #eef2f7; }
+    .param-name { font-family:monospace; font-weight:600; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:6px; font-size:0.75rem; background:#eef2f7; color:var(--muted); }
+    .response-sample { background:#0f172a; color:#e2e8f0; padding:16px; border-radius:14px; font-size:0.82rem; line-height:1.5; overflow:auto; max-height:300px; margin-top:12px; }
+    .try-btn { border:1px solid var(--line); border-radius:14px; padding:8px 16px; background:var(--accent); color:#fff; font:inherit; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    .try-btn:hover { background:var(--accent-light); }
+    .try-result { margin-top:12px; }
+    .base-url { background:var(--panel-soft); border:1px solid var(--line); border-radius:var(--radius-sm); padding:16px 20px; margin-bottom:24px; font-size:0.95rem; }
+    .base-url strong { display:inline-block; min-width:100px; }
+    .base-url code { font-size:1rem; }
+  </style>
 </head>
 <body>
-  <main class="content" style="max-width: 900px; margin: 0 auto;">
-    <header class="topbar">
-      <div>
-        <p class="eyebrow">Future extension</p>
-        <h2>API notes for public data access</h2>
-      </div>
-      <a class="docs-link" href="../index.html">Back to dashboard</a>
+  <div class="api-layout">
+    <header style="margin-bottom:28px;">
+      <p class="eyebrow">Public API</p>
+      <h1>Battle History API</h1>
+      <p class="helper" style="margin-top:8px;">
+        RESTful API for querying historical battle data. Returns JSON. The API server must be running.
+      </p>
+      <a class="docs-link" href="../index.html" style="width:auto;margin-top:12px;">← Back to dashboard</a>
     </header>
 
-    <section class="panel">
-      <h2>Suggested API endpoints</h2>
-      <div class="path-box">
-        <div>GET /battles</div>
-        <div>GET /battles?year=1944</div>
-        <div>GET /battles?region=Europe</div>
-        <div>GET /stats/years</div>
-        <div>GET /stats/regions</div>
-      </div>
-    </section>
+    <div class="base-url">
+      <strong>Base URL:</strong> <code>http://localhost:3000</code>
+    </div>
 
-    <section class="panel">
-      <h2>Expected source files</h2>
-      <p class="helper">
-        Your API should serve data from the same local CSV files used by the dashboard:
-      </p>
-      <div class="path-box">
-        <div>data/clean_battles.csv</div>
-        <div>data/battles_per_year.csv</div>
-        <div>data/battles_by_region.csv</div>
+    <div class="endpoint-card">
+      <div class="endpoint-header">
+        <span class="method-badge">GET</span>
+        <span class="endpoint-path">/api</span>
+        <span class="endpoint-desc">API root — lists all available endpoints</span>
       </div>
-    </section>
+      <div class="endpoint-body">
+        <p class="helper">No parameters. Returns the API index with links to all endpoints.</p>
+      </div>
+    </div>
 
-    <section class="panel">
-      <h2>Next step</h2>
-      <p class="helper">
-        After your API is ready, the dashboard can switch from reading local CSV files to calling your public endpoints.
-      </p>
-    </section>
-  </main>
+    <div class="endpoint-card">
+      <div class="endpoint-header">
+        <span class="method-badge">GET</span>
+        <span class="endpoint-path">/api/battles</span>
+        <span class="endpoint-desc">List battles with optional filters</span>
+      </div>
+      <div class="endpoint-body">
+        <table>
+          <thead><tr><th>Param</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="param-name">year</td><td>number</td><td>Filter by exact year (e.g. <code>1944</code>)</td></tr>
+            <tr><td class="param-name">region</td><td>string</td><td>Filter by region (e.g. <code>Europe</code>, <code>Asia</code>)</td></tr>
+            <tr><td class="param-name">battle_type</td><td>string</td><td>Filter by type (<code>land</code>, <code>naval</code>, <code>air</code>, <code>siege</code>)</td></tr>
+            <tr><td class="param-name">outcome</td><td>string</td><td>Filter by outcome (partial match)</td></tr>
+            <tr><td class="param-name">search</td><td>string</td><td>Search in battle name (case-insensitive)</td></tr>
+            <tr><td class="param-name">limit</td><td>number</td><td>Max results (default <code>50</code>)</td></tr>
+            <tr><td class="param-name">offset</td><td>number</td><td>Result offset for pagination (default <code>0</code>)</td></tr>
+          </tbody>
+        </table>
+        <p class="helper"><strong>Response:</strong> <code>{ total, offset, limit, count, data: [...] }</code></p>
+      </div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header">
+        <span class="method-badge">GET</span>
+        <span class="endpoint-path">/api/battles/:id</span>
+        <span class="endpoint-desc">Get a single battle by its ID</span>
+      </div>
+      <div class="endpoint-body">
+        <p class="helper">Replace <code>:id</code> with a battle ID like <code>B00001</code>.</p>
+        <p class="helper"><strong>Response:</strong> <code>{ data: { ... } }</code></p>
+      </div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header">
+        <span class="method-badge">GET</span>
+        <span class="endpoint-path">/api/stats/years</span>
+        <span class="endpoint-desc">Battles aggregated per year</span>
+      </div>
+      <div class="endpoint-body">
+        <table>
+          <thead><tr><th>Param</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="param-name">start_year</td><td>number</td><td>Inclusive start year</td></tr>
+            <tr><td class="param-name">end_year</td><td>number</td><td>Inclusive end year</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header">
+        <span class="method-badge">GET</span>
+        <span class="endpoint-path">/api/stats/regions</span>
+        <span class="endpoint-desc">Battles per region per year</span>
+      </div>
+      <div class="endpoint-body">
+        <table>
+          <thead><tr><th>Param</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="param-name">year</td><td>number</td><td>Filter by year</td></tr>
+            <tr><td class="param-name">region</td><td>string</td><td>Filter by region</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header">
+        <span class="method-badge">GET</span>
+        <span class="endpoint-path">/api/stats/summary</span>
+        <span class="endpoint-desc">Overall summary statistics</span>
+      </div>
+      <div class="endpoint-body">
+        <p class="helper">No parameters. Returns total battles, year range, peak year, avg per year, unique regions/types.</p>
+      </div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header">
+        <span class="method-badge">GET</span>
+        <span class="endpoint-path">/api/regions</span>
+        <span class="endpoint-desc">List all unique regions</span>
+      </div>
+      <div class="endpoint-body">
+        <p class="helper">No parameters. Returns sorted list of region names.</p>
+      </div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header">
+        <span class="method-badge">GET</span>
+        <span class="endpoint-path">/api/types</span>
+        <span class="endpoint-desc">List all unique battle types</span>
+      </div>
+      <div class="endpoint-body">
+        <p class="helper">No parameters. Returns sorted list of battle types (<code>land</code>, <code>naval</code>, <code>air</code>, <code>siege</code>).</p>
+      </div>
+    </div>
+
+    <div class="endpoint-card">
+      <div class="endpoint-header" style="border-bottom:0;">
+        <span class="method-badge">GET</span>
+        <span class="endpoint-path">Try it live</span>
+        <span class="endpoint-desc">Test any endpoint right here</span>
+      </div>
+      <div class="endpoint-body">
+        <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:12px;">
+          <label class="field" style="flex:3;min-width:200px;">
+            <span>Endpoint</span>
+            <select id="liveEndpoint" style="padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel-soft);color:var(--text);width:100%;">
+              <option value="/api/battles?limit=3">GET /api/battles?limit=3</option>
+              <option value="/api/battles?region=Europe&limit=3">GET /api/battles?region=Europe</option>
+              <option value="/api/battles?battle_type=naval&limit=3">GET /api/battles?battle_type=naval</option>
+              <option value="/api/stats/summary">GET /api/stats/summary</option>
+              <option value="/api/stats/years">GET /api/stats/years</option>
+              <option value="/api/regions">GET /api/regions</option>
+              <option value="/api/types">GET /api/types</option>
+            </select>
+          </label>
+          <button id="liveTryBtn" class="try-btn" style="margin-top:22px;">▶ Try it</button>
+        </div>
+        <div id="liveResult" class="try-result">
+          <div class="response-sample">Click "Try it" to send a request.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin;
+
+    document.getElementById("liveTryBtn").addEventListener("click", async () => {
+      const endpoint = document.getElementById("liveEndpoint").value;
+      const resultEl = document.getElementById("liveResult");
+      resultEl.innerHTML = '<div class="response-sample">Loading…</div>';
+      try {
+        const res = await fetch(`${API_BASE}${endpoint}`);
+        const data = await res.json();
+        resultEl.innerHTML = `<div class="response-sample">${JSON.stringify(data, null, 2)}</div>`;
+      } catch (err) {
+        resultEl.innerHTML = `<div class="response-sample" style="color:#fca5a5;">Request failed: ${err.message}</div>`;
+      }
+    });
+  </script>
 </body>
 </html>

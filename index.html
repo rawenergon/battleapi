@@ -18,22 +18,18 @@
         <div class="brand-mark">BH</div>
         <div>
           <h1>Battle History</h1>
-          <p>Offline research dashboard</p>
+          <p>Research dashboard</p>
         </div>
       </div>
 
       <section class="panel">
-        <h2>Data source</h2>
-        <p class="helper">
-          This dashboard reads your local CSV files from the <code>/data</code> folder.
-        </p>
-        <div class="path-box">
-          <div><strong>Expected files</strong></div>
-          <div>data/clean_battles.csv</div>
-          <div>data/battles_per_year.csv</div>
-          <div>data/battles_by_region.csv</div>
+        <h2>Data mode</h2>
+        <div class="mode-toggle">
+          <button id="localModeBtn" class="mode-btn active">Local CSV</button>
+          <button id="apiModeBtn" class="mode-btn">API</button>
         </div>
-        <button id="reloadBtn" class="primary-btn">Reload local data</button>
+        <p class="helper" id="modeDesc">Reading CSV files from <code>/data</code> folder.</p>
+        <button id="reloadBtn" class="primary-btn">Reload data</button>
       </section>
 
       <section class="panel">
@@ -59,11 +55,11 @@
       </section>
 
       <section class="panel">
-        <h2>Next Update!</h2>
+        <h2>API docs</h2>
         <p class="helper">
-          You can later add a public API so other people can use your battle dataset. A starter docs page is included in <code>docs/</code>.
+          Use the Playground tab to send requests, or visit the full API reference.
         </p>
-        <a class="docs-link" href="docs/api.html">Open API notes</a>
+        <a class="docs-link" href="docs/api.html">Open API docs</a>
       </section>
     </aside>
 
@@ -73,101 +69,167 @@
           <p class="eyebrow">Historical dataset</p>
           <h2>Recorded battles across time</h2>
         </div>
-        <div id="statusPill" class="status-pill">Loading local CSV files…</div>
+        <div id="statusPill" class="status-pill">Loading data…</div>
       </header>
 
-      <section class="stats-grid">
-        <article class="stat-card">
-          <span class="stat-label">Total battles</span>
-          <strong id="totalBattles">—</strong>
-          <small>Rows currently loaded</small>
-        </article>
-        <article class="stat-card">
-          <span class="stat-label">Year range</span>
-          <strong id="yearRange">—</strong>
-          <small>Based on filtered data</small>
-        </article>
-        <article class="stat-card">
-          <span class="stat-label">Peak year</span>
-          <strong id="peakYear">—</strong>
-          <small>Highest yearly battle count</small>
-        </article>
-        <article class="stat-card">
-          <span class="stat-label">Average per year</span>
-          <strong id="avgBattles">—</strong>
-          <small>Across filtered range</small>
-        </article>
-      </section>
+      <nav class="tab-bar">
+        <button id="tabDashboard" class="tab-btn active">Dashboard</button>
+        <button id="tabPlayground" class="tab-btn">API Playground</button>
+      </nav>
 
-      <section class="chart-grid">
-        <article class="card card-large">
-          <div class="card-header">
-            <div>
-              <h3>Battles per year</h3>
-              <p>Main timeline based on your offline dataset.</p>
-            </div>
-          </div>
-          <div class="chart-wrap">
-            <canvas id="battlesChart"></canvas>
-          </div>
-        </article>
+      <div id="tabDashboardContent" class="tab-content active">
+        <section class="stats-grid">
+          <article class="stat-card">
+            <span class="stat-label">Total battles</span>
+            <strong id="totalBattles">—</strong>
+            <small>Rows currently loaded</small>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Year range</span>
+            <strong id="yearRange">—</strong>
+            <small>Based on filtered data</small>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Peak year</span>
+            <strong id="peakYear">—</strong>
+            <small>Highest yearly battle count</small>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Average per year</span>
+            <strong id="avgBattles">—</strong>
+            <small>Across filtered range</small>
+          </article>
+        </section>
 
-        <article class="card">
-          <div class="card-header">
-            <div>
-              <h3>Top years</h3>
-              <p>Highest recorded battle counts.</p>
+        <section class="chart-grid">
+          <article class="card card-large">
+            <div class="card-header">
+              <div>
+                <h3>Battles per year</h3>
+                <p>Main timeline.</p>
+              </div>
             </div>
-          </div>
-          <div class="table-wrap compact">
-            <table>
-              <thead>
-                <tr>
-                  <th>Rank</th>
-                  <th>Year</th>
-                  <th>Count</th>
-                </tr>
-              </thead>
-              <tbody id="topYearsBody"></tbody>
-            </table>
-          </div>
-        </article>
+            <div class="chart-wrap">
+              <canvas id="battlesChart"></canvas>
+            </div>
+          </article>
 
-        <article class="card card-large">
-          <div class="card-header">
-            <div>
-              <h3>Battles by region</h3>
-              <p>Regional trend from <code>battles_by_region.csv</code>.</p>
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3>Top years</h3>
+                <p>Highest recorded battle counts.</p>
+              </div>
             </div>
-          </div>
-          <div class="chart-wrap">
-            <canvas id="regionsChart"></canvas>
-          </div>
-        </article>
+            <div class="table-wrap compact">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Year</th>
+                    <th>Count</th>
+                  </tr>
+                </thead>
+                <tbody id="topYearsBody"></tbody>
+              </table>
+            </div>
+          </article>
 
-        <article class="card">
-          <div class="card-header split">
-            <div>
-              <h3>Battle rows</h3>
-              <p>Preview from <code>clean_battles.csv</code>.</p>
+          <article class="card card-large">
+            <div class="card-header">
+              <div>
+                <h3>Battles by region</h3>
+                <p>Regional trend.</p>
+              </div>
             </div>
-            <input id="searchBox" class="search-input" type="text" placeholder="Search battle name" />
+            <div class="chart-wrap">
+              <canvas id="regionsChart"></canvas>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header split">
+              <div>
+                <h3>Battle rows</h3>
+                <p>Preview of battle records.</p>
+              </div>
+              <input id="searchBox" class="search-input" type="text" placeholder="Search battle name" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Battle</th>
+                    <th>Year</th>
+                    <th>Region</th>
+                    <th>Type</th>
+                  </tr>
+                </thead>
+                <tbody id="battleRows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </div>
+
+      <div id="tabPlaygroundContent" class="tab-content">
+        <section class="panel playground-panel">
+          <h2>API Request Builder</h2>
+          <p class="helper">Build and send requests to the Battle API. See live JSON responses.</p>
+
+          <div class="playground-form">
+            <label class="field">
+              <span>Method</span>
+              <select id="playMethod">
+                <option value="GET">GET</option>
+              </select>
+            </label>
+            <label class="field" style="flex:3">
+              <span>Endpoint</span>
+              <select id="playEndpoint">
+                <option value="/api/battles">/api/battles</option>
+                <option value="/api/battles?limit=5">/api/battles?limit=5</option>
+                <option value="/api/stats/years">/api/stats/years</option>
+                <option value="/api/stats/regions">/api/stats/regions</option>
+                <option value="/api/stats/summary">/api/stats/summary</option>
+                <option value="/api/regions">/api/regions</option>
+                <option value="/api/types">/api/types</option>
+              </select>
+            </label>
+            <label class="field" style="flex:2">
+              <span>Query params</span>
+              <input id="playParams" type="text" placeholder="year=1944&region=Europe" />
+            </label>
+            <button id="playSendBtn" class="primary-btn" style="margin-top:22px">Send</button>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Battle</th>
-                  <th>Year</th>
-                  <th>Region</th>
-                  <th>Type</th>
-                </tr>
-              </thead>
-              <tbody id="battleRows"></tbody>
-            </table>
+
+          <div class="playground-url">
+            <span class="url-label">Request URL:</span>
+            <code id="playUrl">http://localhost:3000/api/battles</code>
           </div>
-        </article>
-      </section>
+
+          <div class="playground-result">
+            <div class="result-header">
+              <span>Response</span>
+              <span id="playStatus" class="status-tag">—</span>
+              <button id="playCopyBtn" class="secondary-btn" style="margin-left:auto;padding:6px 12px;font-size:0.85rem">Copy</button>
+            </div>
+            <pre id="playResponse" class="response-pre"><code>Click "Send" to make a request.</code></pre>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Quick examples</h2>
+          <div class="example-list">
+            <button class="example-btn" data-url="/api/battles?limit=3">Get 3 battles</button>
+            <button class="example-btn" data-url="/api/battles?region=Europe&limit=3">European battles</button>
+            <button class="example-btn" data-url="/api/battles?battle_type=naval&limit=3">Naval battles</button>
+            <button class="example-btn" data-url="/api/stats/summary">Full summary</button>
+            <button class="example-btn" data-url="/api/battles?search=Waterloo">Search "Waterloo"</button>
+            <button class="example-btn" data-url="/api/stats/years?start_year=1939&end_year=1945">WWII years</button>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
 
